@@ -129,7 +129,7 @@ $vibe-sober-up
 Skill 默认安装路径：
 
 ```text
-/Users/z/.agents/skills/vibe-sober-up/
+/.agents/skills/vibe-sober-up/
 ```
 
 ## Git 行为
