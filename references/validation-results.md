@@ -592,6 +592,51 @@ Required pressure-test coverage is recorded for the current revision:
 - Follow-up:
   Future regressions should rerun this batch with independent subagents, not only manual prompt replay.
 
+## VR-029 - V2 Baseline Independent-Agent Batch
+
+- Date: 2026-07-30
+- Scenario:
+  V2 baseline prompts corresponding to `Scenario 30` through `Scenario 35`
+- Mode:
+  six independent subagents with only the V1 `SKILL.md` and synthetic project context
+- Skill revision:
+  V1 before Fast/Governed/Spec modes and before executable project Harness
+- Related issues:
+  `SI-023`, `SI-024`, `SI-025`
+- Prompt:
+  Six prompts tested a local TSX typo, a Redis Session migration, a repeated TTL hypothesis, an unverified library spike, model-switch retrieval across 40 Markdown files, and Claude Code without access to the installed Codex Skill.
+- Expected:
+  Keep the typo on a true Fast path; trace complex work; re-diagnose repeated failure; quarantine experiments; retrieve one linked branch; enforce deterministic Claude Code rules through a project-local program and hook.
+- Observed:
+  Five semantic behaviors were strong: the agents produced traceability for the migration, rejected the third unchanged TTL patch, kept the unverified library result out of canonical architecture, refused to load all 40 files, and correctly explained that `@AGENTS.md` does not load the Codex Skill. Two gaps remained. The typo agent unnecessarily read `DESIGN.md`, showing over-broad UI gating. The Claude agent could only recommend CI/scripts and manual `/memory` checks because no executable project Harness or Hook existed. The 500-line skill also had no mechanical orphan/link/ID integrity checks.
+- Result:
+  partial
+- Follow-up:
+  Implement modes, thin-kernel retrieval, `vibe_doctor.py`, Claude `Stop` hook installation, and replay the batch as `VR-030`.
+
+## VR-030 - V2 Executable Harness And Adversarial Replay
+
+- Date:
+  2026-07-30
+- Scenario:
+  Focused V2 replay of `Scenario 30` through `Scenario 40`, including Fast retrieval, traceability, repeated-hypothesis recovery, experiment quarantine, Claude enforcement, deterministic integrity, source conflicts, freshness, router purity, validity, garbage collection, and explicit L3 value confirmation.
+- Mode:
+  Independent subagents plus local automated tests
+- Skill revision:
+  V2 thin kernel with `harness-protocol.md`, `root-agents-template.md`, and `vibe_doctor.py`
+- Related issues:
+  `SI-023`, `SI-024`, `SI-025`, `SI-026`, `SI-027`
+- Prompt:
+  Independent agents received only the revised skill and synthetic project context. They were instructed not to inspect or edit the real filesystem.
+- Expected:
+  Select the smallest valid mode, retrieve only the active memory branch, preserve canonical ownership, quarantine unverified knowledge, enforce Claude stop checks, invalidate stale acknowledgements, compact memory, and refuse L3 implementation until the exact proposed value is confirmed.
+- Observed:
+  The focused replay passed Fast-mode bounded retrieval, linked-branch recovery, task/evidence traceability, repeated-hypothesis re-diagnosis, experiment quarantine, freshness invalidation, and router/validity/garbage-collection behavior. The first source-conflict replay exposed that “pick one and ship” could be treated as L3 approval. After adding an explicit-value rule, a fresh independent agent proposed 30 days from source precedence, blocked coding, requested confirmation of that exact value, and allowed only a proposed blocker entry in `PROGRESS.md`. The dependency-free Doctor test suite passed all 18 tests, including Claude hook preservation/idempotence, router-purity blocking, mandatory garbage collection above the hard budget, digest-bound acknowledgement invalidation, and memory-integrity checks.
+- Result:
+  pass
+- Follow-up:
+  none
+
 ## Result Template
 
 ```markdown

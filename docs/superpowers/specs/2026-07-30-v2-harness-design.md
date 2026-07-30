@@ -4,7 +4,7 @@
 
 Evolve the skill from a long documentation-governance prompt into a lightweight, executable project-memory harness.
 
-The project memory is a **hierarchical external memory map**, not a flat collection of Markdown files. It provides a tree-shaped navigation path from stable global context to task-specific facts and finally to implementation evidence, so a model can recover context without loading or remembering the whole project.
+The project memory is a **hierarchical external memory map**, not a flat collection of Markdown files. It uses a tree-shaped entry path with graph-shaped cross-links and one canonical owner per fact. This provides navigation from stable global context to task-specific facts and implementation evidence without forcing a model to load or remember the whole project.
 
 Success means:
 
@@ -45,6 +45,8 @@ Navigation rules:
 7. Compaction preserves the navigation path and stable IDs, allowing another model to reload the same branch after a session reset.
 
 This hierarchy is logical rather than a requirement to move every standard file into subdirectories. Core governance files stay in the project root; optional feature leaves are created only for complex work.
+
+Real project knowledge is not a strict tree. Cross-domain relationships use stable IDs and links, forming a directed graph beneath the tree-shaped entry path. Navigation answers where to start; canonical ownership answers which fact wins; links answer how related facts are reached.
 
 ## 3. Non-Goals
 
@@ -157,8 +159,14 @@ Add a dependency-free `vibe_doctor.py` with cheap, deterministic checks:
 - optional Git-diff impact hints for UI, architecture, and database changes;
 - secret-pattern checks in project memory docs;
 - concise machine-readable and human-readable output.
+- canonical memory validity metadata and document line budgets;
+- freshness between the current change digest and impacted canonical docs.
 
 The doctor reports evidence and exit codes. It does not invent project facts or automatically rewrite meaning.
+
+For Claude Code support, the doctor installer copies itself to `.vibe/vibe_doctor.py`, preserves `CLAUDE.md`, and idempotently merges lightweight edit tracking plus a command-based `Stop` hook into `.claude/settings.json`. The hook blocks deterministic errors without using another model call.
+
+File impact cannot prove semantic change, so the freshness gate accepts exactly two outcomes: update the responsible canonical doc, or record a concise no-update acknowledgement bound to the current content digest. Any later edit invalidates that acknowledgement. Successful checks write `.vibe/last-check.json` with document hashes, changed files, digest, and check time.
 
 ## 10. Context and Performance Controls
 
@@ -169,6 +177,8 @@ The doctor reports evidence and exit codes. It does not invent project facts or 
 - Replace the Turn-10 hook with semantic triggers: repeated failure, reusable root cause, task close, handoff, reset, or context compaction.
 - Set a read budget before exploration and stop when enough evidence exists for the selected mode.
 - Do not run full tests, full builds, repository-wide audits, or multiple agents unless risk or the user requires them.
+- Give canonical facts `proposed`, `accepted`, `verified`, or `deprecated` validity plus owner and last verified revision; related facts may inherit section/document metadata.
+- Trigger memory garbage collection when docs exceed their budget or contain duplicates, stale progress, broken links, or orphaned specs.
 
 ## 11. Validation Strategy
 

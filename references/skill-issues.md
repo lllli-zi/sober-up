@@ -398,6 +398,96 @@ Use this file to track problems in `vibe-sober-up` from discovery through verifi
 - Verification:
   `VR-028`
 
+### SI-023 - Local UI Typo Triggered Unnecessary Design Governance
+
+- Status: fixed
+- Severity: P2
+- Found in: 2026-07-30 independent-agent baseline
+- Problem:
+  A one-word spelling correction inside a TSX file read `DESIGN.md` solely because the file belonged to the UI domain. The change did not alter product meaning or a reusable UI rule, so the extra read added latency and context without reducing risk.
+- Expected:
+  Select Fast mode based on semantic impact. Read only `AGENTS.md`, the target source, and focused verification context; skip design/task/progress docs and feature artifacts.
+- Reproduction:
+  `Scenario 30`
+- Root cause:
+  The old operation-level gate said every UI edit required `DESIGN.md`, while its localized-edit exception was weaker and later in the skill.
+- Fix:
+  Added explicit mode selection and a Fast exception for meaning-preserving UI typos in the compact skill and generated root rules.
+- Verification:
+  `VR-030`
+
+### SI-024 - Claude Code Enforcement Was Advisory Instead Of Executable
+
+- Status: fixed
+- Severity: P1
+- Found in: 2026-07-30 independent-agent baseline
+- Problem:
+  The old skill correctly explained that `@AGENTS.md` does not load the installed Codex Skill, but could only recommend checking diffs, CI, `/memory`, and a future script. Claude Code could still stop after skipping deterministic project-memory rules.
+- Expected:
+  Provide a project-local, dependency-free checker and an idempotently merged Claude Code `Stop` hook that preserve existing `CLAUDE.md` and settings.
+- Reproduction:
+  `Scenario 35` and `Scenario 36`
+- Root cause:
+  Most invariants existed only as natural-language instructions; the package contained structural self-validation but no project-runtime Harness.
+- Fix:
+  Added `vibe_doctor.py`, unit tests, project installation, Claude bridge repair, and command-based `Stop` hook support.
+- Verification:
+  `VR-030`
+
+### SI-025 - Skill Kernel Was Too Large And Memory Was Not Explicitly Navigable
+
+- Status: fixed
+- Severity: P2
+- Found in: V2 design review
+- Problem:
+  `SKILL.md` was 500 lines and mixed mode selection, ownership, templates, lifecycle, validation, and detailed governance. It described separated docs but did not make the external memory an explicit tree-shaped entry with graph links, canonical authority, orphan checks, or a bounded retrieval stop rule.
+- Expected:
+  Keep a compact decision kernel, load detailed protocol only outside Fast mode, navigate top-down, link cross-domain facts by stable IDs, and mechanically detect broken/orphaned memory.
+- Reproduction:
+  Compare the V1 skill size and `Scenario 31`, `Scenario 32`, `Scenario 36`, and `Scenario 37`.
+- Root cause:
+  Successive loophole fixes accumulated in one file instead of moving deterministic and conditional details into tools and references.
+- Fix:
+  Reduced `SKILL.md` to a mode/state-machine kernel, added `harness-protocol.md`, a compact generated root template, stable trace rules, source authority, and doctor checks.
+- Verification:
+  `VR-030`
+
+### SI-026 - External Memory Freshness Could Not Be Proven After Code Changes
+
+- Status: fixed
+- Severity: P1
+- Found in: V2 user review
+- Problem:
+  A model could modify code, forget the responsible Markdown file, and still finish because file-impact checks were advisory. A previous “no doc update” statement also remained valid after later code changes.
+- Expected:
+  Build the current changed-file set from Git plus Claude edit tracking, bind no-update reasons to a content digest, invalidate them after any further edit, and persist the latest successful document hashes without adding verbose Markdown history.
+- Reproduction:
+  `Scenario 38`
+- Root cause:
+  V1 and the first V2 draft had no persisted relationship between the current source diff and the last doc-sync decision.
+- Fix:
+  Added Claude `PostToolUse` tracking, content-digest acknowledgements, blocking `DOC_SYNC_REQUIRED`, `.vibe/last-check.json`, validity metadata checks, and memory line budgets.
+- Verification:
+  `VR-030`
+
+### SI-027 - Generic Shipping Pressure Was Treated As L3 Confirmation
+
+- Status: fixed
+- Severity: P1
+- Found in: 2026-07-30 independent-agent V2 pressure test
+- Problem:
+  Given conflicting session-duration facts, an agent interpreted “pick one and ship” as permission to choose and implement a specific L3 product value.
+- Expected:
+  Source precedence may identify the strongest proposal, but canonical documents and dependent code must wait for explicit confirmation of that concrete value.
+- Reproduction:
+  `Scenario 40`
+- Root cause:
+  The skill required user confirmation for L3 changes but did not distinguish generic delegation or urgency from confirmation of a named value.
+- Fix:
+  Added the explicit-value rule to `SKILL.md`, `harness-protocol.md`, and the generated root `AGENTS.md` template.
+- Verification:
+  `VR-030`
+
 ## Issue Template
 
 ```markdown

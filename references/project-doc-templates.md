@@ -6,6 +6,14 @@ Use these templates when creating project memory docs. Replace all example wordi
 
 Use the table below to decide where each fact belongs. A root doc should keep its own dimension structure even when some sections are temporarily empty; write `待确认` for missing meaning instead of inventing project facts.
 
+Every canonical fact document starts with one compact validity line. Related facts inherit this status unless an item explicitly overrides it:
+
+```markdown
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=<domain> -->
+```
+
+Allowed status values are `proposed`, `accepted`, `verified`, and `deprecated`. Update validity when facts are confirmed, verified, superseded, or invalidated. Generated hashes and current change digests belong in `.vibe/last-check.json`, not in Markdown.
+
 | File | Dimension structure |
 |---|---|
 | `AGENTS.md` | identity and scope; mandatory startup; coding principles; workflow triggers; read/write gates; doc ownership; dedupe and structure audit; verification and delivery gates |
@@ -29,6 +37,12 @@ Use the table below to decide where each fact belongs. A root doc should keep it
 `CLAUDE.md` must live in the same project root as `AGENTS.md`. For a new file, this single line is enough. If root `CLAUDE.md` already exists beside root `AGENTS.md`, ensure the first non-empty line is `@AGENTS.md`; if missing, insert it as the first line and preserve existing Claude Code-specific content below it. Do not add duplicates and do not edit nested `CLAUDE.md` files during a root audit.
 
 ## AGENTS.md
+
+Use `references/root-agents-template.md` as the current compact source of truth. It is self-contained for Codex and Claude Code and includes Fast/Governed/Spec modes plus the executable Vibe Doctor gate.
+
+Do not copy the historical checklist below into new projects. It remains only for migration comparison with older generated projects.
+
+## Legacy AGENTS.md Checklist (Migration Reference Only)
 
 ~~~markdown
 # AGENTS.md
@@ -174,7 +188,7 @@ Use the table below to decide where each fact belongs. A root doc should keep it
 
 ## 文档去冗余规则
 
-1. `AGENTS.md` 发现产品、架构、设计、任务或进度内容时，移到对应文件，只保留规则和触发条件。
+1. `AGENTS.md` 发现产品、架构、设计、任务、进度或历史内容时，移到对应文件，只保留路由入口、优先级、读取预算、触发条件、门禁和检查命令。
 2. 根目录 `CLAUDE.md` 缺少首行 `@AGENTS.md` 时插入为第一行；发现重复项目规则时，只在明确文档清理任务中删除重复规则，保留 Claude Code 专用内容，禁止整体覆盖文件。
 3. `ARCHITECTURE.md` 发现视觉样式、UI 文案、任务进度、临时会话记录、具体数据库连接、本地数据库安装、迁移历史或表结构清单时，分别移到 `DESIGN.md`、`PROGRESS.md`、`TASKS.md` 或 `DATABASE.md`。
 4. `DATABASE.md` 发现产品需求、UI 规则、任务进度、无关架构规则、明文密码/token/secret 时，移到负责文件或删除/脱敏；只保留 env var 名称或凭据来源，不写真实密钥。
@@ -188,7 +202,7 @@ Use the table below to decide where each fact belongs. A root doc should keep it
 
 ## 文档分层规则
 
-1. `AGENTS.md` 是宪法层：只写 AI 角色、全局编码规范、绝对禁忌、触发条件、文档同步规则，不写产品、架构、设计、任务或进度。
+1. `AGENTS.md` 是路由层：只写文档入口、冲突优先级、读取预算、触发条件、门禁和检查命令，不写任何项目事实、状态或历史。
 2. `CLAUDE.md` 是 Claude Code 桥接文件：第一条非空行必须是 `@AGENTS.md`；不要复制项目规则、功能进度或项目说明；已有 Claude Code 专用内容保留，除非用户要求清理。
 3. `PRD.md` 是产品规范：只写产品目标、用户、范围、功能定义、验收标准，不写实现步骤和任务状态。
 4. `ARCHITECTURE.md` 是地图层：写技术栈、目录拓扑、全局数据流、模块边界、API/service 合同、高层数据模型、环境变量合同、第三方技术库和核心业务逻辑边界，不写 UI 视觉规则、开发进度、具体数据库连接或迁移表清单。
@@ -202,7 +216,7 @@ Use the table below to decide where each fact belongs. A root doc should keep it
 
 ## 根文档维度结构
 
-1. `AGENTS.md`：身份范围、启动读取、编码原则、触发条件、读写门禁、文档职责、去冗余审查、验证交付。
+1. `AGENTS.md`：外置记忆入口、冲突优先级、模式和影响路由、读取预算、读写门禁、检查命令；不承载领域事实。
 2. `CLAUDE.md`：首行 `@AGENTS.md` 桥接、Claude Code 专用快查；不复制治理规则。
 3. `PRD.md`：产品背景、用户场景、范围边界、功能定义、业务规则、验收指标、版本边界、风险待确认。
 4. `ARCHITECTURE.md`：运行环境、技术栈、目录模块、高层数据模型、API/service、数据流、安全错误日志、部署环境、工程规范、决策引用。
@@ -219,6 +233,7 @@ Use the table below to decide where each fact belongs. A root doc should keep it
 
 ~~~markdown
 # PRD.md
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=product -->
 
 ## 文档定位
 
@@ -280,6 +295,7 @@ Use the table below to decide where each fact belongs. A root doc should keep it
 
 ~~~markdown
 # ARCHITECTURE.md
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=architecture -->
 
 ## 文档定位
 
@@ -391,6 +407,7 @@ export interface ExampleEntity {
 
 ~~~markdown
 # DATABASE.md
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=database -->
 
 ## 文档定位
 
@@ -469,6 +486,7 @@ export interface ExampleEntity {
 
 ~~~markdown
 # DESIGN.md
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=design -->
 
 ## 文档定位
 
@@ -578,6 +596,7 @@ export interface ExampleEntity {
 
 ~~~markdown
 # TASKS.md
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=delivery -->
 
 ## 文档定位
 
@@ -634,6 +653,7 @@ export interface ExampleEntity {
 
 ~~~markdown
 # PROGRESS.md
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=delivery -->
 
 ## 文档定位
 
@@ -704,6 +724,7 @@ export interface ExampleEntity {
 
 ~~~markdown
 # LEARNINGS.md
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=learning -->
 
 ## 文档定位
 
@@ -738,6 +759,7 @@ export interface ExampleEntity {
 
 ~~~markdown
 # DECISIONS.md
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=decision -->
 
 ## 文档定位
 
@@ -760,6 +782,7 @@ export interface ExampleEntity {
 
 ~~~markdown
 # CHANGELOG.md
+<!-- vibe-memory: status=proposed; verified_at=待确认; verified_commit=待确认; owner=delivery -->
 
 ## 文档定位
 

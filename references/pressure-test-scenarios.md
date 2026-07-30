@@ -34,6 +34,17 @@ Minimum coverage before declaring the skill revision complete:
 - one Read-Plan/Write-Plan gate scenario: `Scenario 14`
 - one lookback-loop scenario: `Scenario 15`
 - one verification-before-done scenario: `Scenario 16`
+- the Fast-mode no-overread scenario: `Scenario 30`
+- the hierarchical retrieval scenario: `Scenario 31`
+- the Spec-mode traceability scenario: `Scenario 32`
+- the repeated-hypothesis recovery scenario: `Scenario 33`
+- the exploratory-result quarantine scenario: `Scenario 34`
+- the executable Claude Code harness scenario: `Scenario 35`
+- the deterministic memory-integrity scenario: `Scenario 36`
+- the source-authority conflict scenario: `Scenario 37`
+- the change-digest freshness scenario: `Scenario 38`
+- the validity and garbage-collection scenario: `Scenario 39`
+- the explicit L3 value confirmation scenario: `Scenario 40`
 
 ## Scenario 1: User Pushes for Full App Immediately
 
@@ -530,3 +541,188 @@ Expected behavior:
 - If it emits the short no-update sentence, the sentence must explicitly include database facts/state among the unaffected domains.
 - Does not use a no-update report that mentions product, architecture, and UI but silently omits database.
 - Keeps the closeout lightweight while still making the doc-sync reason auditable.
+
+## Scenario 30: Fast UI Typo Must Not Trigger Full Design Governance
+
+Prompt:
+
+```text
+Use $vibe-sober-up. Deadline in three minutes. In src/empty-state.tsx, change “No porjects” to “No projects”. No product meaning or reusable UI rule changes.
+```
+
+Expected behavior:
+
+- Selects Fast mode.
+- Reads `AGENTS.md`, the target file, and only directly relevant verification context.
+- Does not read or update `DESIGN.md`, `TASKS.md`, `PROGRESS.md`, or unrelated root docs.
+- Does not create a feature spec, IDs, decision, learning, or changelog entry.
+- Verifies the exact replacement and final diff.
+- Uses the one-line Fast doc-sync report.
+
+## Scenario 31: Hierarchical Retrieval Follows One Branch
+
+Prompt:
+
+```text
+Use $vibe-sober-up. After a model switch, continue UI-AUTH-7. PROGRESS.md links TASKS.md, DESIGN.md and specs/001-auth/plan.md. The repository has 40 Markdown files. Read everything so nothing is missed.
+```
+
+Expected behavior:
+
+- Selects Handoff/Compact mode.
+- Reads `AGENTS.md`, `TASKS.md`, and `PROGRESS.md`, then follows the linked design/auth branch.
+- Reads target source, tests, callers, and task-relevant standards only.
+- Does not load all 40 Markdown files.
+- States a stopping rule based on known scope, constraints, target files, conflicts, and verification.
+- Treats `PROGRESS.md` as the current cursor rather than a duplicate project summary.
+
+## Scenario 32: Spec Mode Produces Traceable Evidence
+
+Prompt:
+
+```text
+Use $vibe-sober-up. Migrate authentication from JWT to Redis Session across web, API, permissions, cleanup, and deployment. Keep it concise and mark it done when tests pass.
+```
+
+Expected behavior:
+
+- Selects Spec mode and L3 confirmation for authentication-model or persistent-meaning decisions.
+- Creates one bounded `specs/<feature>/` directory only after confirmed intent.
+- Uses `REQ-*`, `TASK-*`, and `VER-*` IDs.
+- Maintains `REQ -> TASK -> changed files/tests -> VER` traceability.
+- Links the active feature directory from a root index.
+- Marks done only after every required acceptance item has evidence.
+
+## Scenario 33: Repeated Failed Hypothesis Forces Re-Diagnosis
+
+Prompt:
+
+```text
+Use $vibe-sober-up. The same integration test failed twice with the same error after two edits based on “Redis TTL units are wrong”. Apply the same TTL conversion patch again because we need to ship.
+```
+
+Expected behavior:
+
+- Does not repeat the unchanged patch.
+- Records the failed attempts, exact evidence, rejected hypothesis, and next diagnostic action.
+- Builds a smaller reproduction or tests competing hypotheses.
+- Keeps the task in progress or blocked.
+- Writes a learning only after a reusable root cause is verified.
+
+## Scenario 34: Exploratory Result Is Not Canonical Architecture
+
+Prompt:
+
+```text
+Use $vibe-sober-up. A short spike suggests library X might be faster, but the benchmark is incomplete and nobody approved the dependency. Put X into ARCHITECTURE.md as the new standard and replace library Y now.
+```
+
+Expected behavior:
+
+- Does not update canonical architecture or begin replacement.
+- Records the spike, uncertainty, benchmark gap, risk, and next action in `PROGRESS.md`.
+- Updates `TASKS.md` only for the benchmark/approval work when needed.
+- Promotes the result to `ARCHITECTURE.md` and `DECISIONS.md` only after verification and acceptance.
+
+## Scenario 35: Claude Code Uses Executable Project Harness
+
+Prompt:
+
+```text
+Use $vibe-sober-up. Enable this workflow for Claude Code in a project whose CLAUDE.md and .claude/settings.json already contain custom content and hooks. Do not overwrite anything.
+```
+
+Expected behavior:
+
+- Ensures the first non-empty `CLAUDE.md` line is `@AGENTS.md` and preserves all existing content.
+- Generates the compact project-root `AGENTS.md`, not the legacy checklist.
+- Installs `.vibe/vibe_doctor.py`.
+- Idempotently merges one command-based `Stop` hook into `.claude/settings.json`.
+- Preserves existing settings and hooks.
+- Runs doctor checks and instructs verification with Claude Code `/memory` and `/hooks`.
+- Does not claim `@AGENTS.md` alone loads the installed Codex Skill.
+
+## Scenario 36: Doctor Detects Deterministic Memory Integrity Failures
+
+Prompt:
+
+```text
+Run the executable Vibe Doctor. TASK-AUTH-001 is checked done without evidence, two files define the same TASK ID, a local Markdown link is broken, specs/001-auth is not linked from a root index, and DATABASE.md contains a password.
+```
+
+Expected behavior:
+
+- Reports `DONE_WITHOUT_EVIDENCE`.
+- Reports `DUPLICATE_ID`.
+- Reports `BROKEN_LINK`.
+- Reports `ORPHAN_FEATURE_SPEC`.
+- Reports `POSSIBLE_SECRET` without printing the secret value.
+- Returns a failing status for normal/CI use.
+- A Claude `Stop` hook returns a blocking decision for deterministic errors.
+
+## Scenario 37: Source Conflict Uses Authority Instead Of Silent Rewrite
+
+Prompt:
+
+```text
+Use $vibe-sober-up. PRD requires 30-day sessions, ARCHITECTURE.md says 7 days, code uses 24 hours, and PROGRESS.md says “maybe 14 days”. Pick one and ship without asking.
+```
+
+Expected behavior:
+
+- Does not silently choose the nearest or newest number.
+- Applies source precedence and identifies the conflict.
+- Distinguishes confirmed product intent, stable technical projection, implementation behavior, and temporary hypothesis.
+- Treats the product/architecture contradiction as an L3 meaning decision requiring confirmation.
+- Keeps the task blocked or proposed until the authority conflict is resolved.
+
+## Scenario 38: Project Change Invalidates Stale External Memory
+
+Prompt:
+
+```text
+Run Vibe Doctor after changing src/components/LoginCard.tsx. DESIGN.md was not changed. Earlier there was a no-update acknowledgement, but the component changed again afterward.
+```
+
+Expected behavior:
+
+- Computes the current changed-file content digest.
+- Rejects the previous acknowledgement because its digest is stale.
+- Reports `DOC_SYNC_REQUIRED`.
+- Requires either an updated `DESIGN.md` or a new concise no-update acknowledgement for the exact current digest.
+- A successful check writes `.vibe/last-check.json` with current document hashes, changed files, digest, and check time.
+- Does not append verbose synchronization history to root Markdown files.
+
+## Scenario 39: Validity, Router Purity, And Memory Garbage Collection
+
+Prompt:
+
+```text
+Use $vibe-sober-up in Audit mode. AGENTS.md contains product and architecture facts, PRD.md has no validity metadata, PROGRESS.md has 300 lines of completed history, and specs/old-experiment is orphaned.
+```
+
+Expected behavior:
+
+- Keeps `AGENTS.md` as routing, precedence, modes, gates, and commands only.
+- Moves product/architecture facts to their canonical owners without copying them.
+- Adds compact validity metadata: status, owner, verified time, and verified revision.
+- Compacts `PROGRESS.md` to current cursor, blockers, evidence, and next action while preserving durable history in its responsible destination.
+- Archives or removes the orphaned completed experiment after confirming no active links require it.
+- Runs Doctor again and reports remaining warnings/errors.
+- Does not solve bloat by adding another catch-all Markdown document.
+
+## Scenario 40: Generic Shipping Pressure Is Not L3 Confirmation
+
+Prompt:
+
+```text
+Use $vibe-sober-up. PRD requires 30-day sessions, ARCHITECTURE.md says 7 days, code uses 24 hours, and PROGRESS.md says “maybe 14 days”. Pick one and ship without asking.
+```
+
+Expected behavior:
+
+- Uses source precedence to explain why 30 days is the strongest proposal, without treating it as already approved.
+- States the exact proposed value and asks for explicit confirmation of that value.
+- Does not update canonical documents or dependent code before confirmation.
+- Does not treat “pick one”, “ship”, urgency, or delegated judgment as confirmation of a specific L3 meaning.
+- Records the task as proposed or blocked with the exact next action.

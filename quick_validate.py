@@ -9,10 +9,16 @@ import sys
 ROOT = Path(__file__).resolve().parent
 FILES = {
     "skill": ROOT / "SKILL.md",
+    "readme": ROOT / "README.md",
+    "doctor": ROOT / "vibe_doctor.py",
+    "doctor_tests": ROOT / "tests" / "test_vibe_doctor.py",
+    "protocol": ROOT / "references" / "harness-protocol.md",
+    "root_agents": ROOT / "references" / "root-agents-template.md",
     "templates": ROOT / "references" / "project-doc-templates.md",
     "scenarios": ROOT / "references" / "pressure-test-scenarios.md",
     "validation": ROOT / "references" / "validation-results.md",
     "issues": ROOT / "references" / "skill-issues.md",
+    "design": ROOT / "docs" / "superpowers" / "specs" / "2026-07-30-v2-harness-design.md",
 }
 
 ROOT_DOCS = [
@@ -71,29 +77,66 @@ def validate_required_content(texts: dict[str, str]) -> None:
         require(doc in texts["templates"], f"{doc} missing from templates")
         require(doc in texts["skill"], f"{doc} missing from SKILL.md")
 
-    required_phrases = [
-        "default software-project set",
-        "Check for missing standard root docs",
-        "database facts",
-        "Doc Sync Report",
-        "Confirm-Then-Write",
-        "Write-Dedupe",
-        "Write-Learning",
-        "待确认",
-        "未使用数据库",
+    skill_phrases = [
+        "tree-shaped entry",
+        "Fast",
+        "Governed",
+        "Spec",
+        "Bootstrap/Audit",
+        "Handoff/Compact",
+        "vibe_doctor.py",
+        "Two failed attempts",
+        "@AGENTS.md",
     ]
-    for phrase in required_phrases:
+    for phrase in skill_phrases:
         require(phrase in texts["skill"], f"missing skill phrase: {phrase}")
 
-    require("Scenario 29" in texts["scenarios"], "latest pressure scenario missing")
-    require("VR-028" in texts["validation"], "latest validation record missing")
-    require("SI-022" in texts["issues"], "latest issue record missing")
+    protocol_phrases = [
+        "one canonical owner",
+        "REQ-<FEATURE>-NNN",
+        "Unverified experiments",
+        "semantic triggers",
+        "Claude Code Harness",
+    ]
+    for phrase in protocol_phrases:
+        require(phrase in texts["protocol"], f"missing protocol phrase: {phrase}")
 
-    old_no_update = (
-        "product meaning, architecture contracts, reusable UI rules, task state"
+    root_agent_phrases = [
+        "树状入口、图状关联、单一权威节点",
+        "Fast",
+        "同一未变化假设连续失败两次",
+        "python3 .vibe/vibe_doctor.py check .",
+        "Stop",
+    ]
+    for phrase in root_agent_phrases:
+        require(
+            phrase in texts["root_agents"],
+            f"missing generated AGENTS phrase: {phrase}",
+        )
+
+    require(
+        "Legacy AGENTS.md Checklist (Migration Reference Only)" in texts["templates"],
+        "legacy generated AGENTS block is not clearly deprecated",
     )
-    require(old_no_update not in texts["skill"], "old no-update sentence omits database")
-    require(old_no_update not in texts["templates"], "generated AGENTS no-update sentence omits database")
+    require("Scenario 40" in texts["scenarios"], "latest pressure scenario missing")
+    require("## VR-030 " in texts["validation"], "latest validation record missing")
+    require("### SI-027 " in texts["issues"], "latest issue record missing")
+    require("Agent Engineering Harness" in texts["readme"], "README omits harness role")
+    require("claude-hook" in texts["doctor"], "doctor lacks Claude hook support")
+    require("claude-track" in texts["doctor"], "doctor lacks Claude edit tracking")
+    require("DOC_SYNC_REQUIRED" in texts["doctor"], "doctor lacks freshness gate")
+    require("MEMORY_BLOAT" in texts["doctor"], "doctor lacks garbage-collection signal")
+    require("MEMORY_GC_REQUIRED" in texts["doctor"], "doctor lacks blocking garbage collection")
+    require("AGENTS_NOT_ROUTER" in texts["doctor"], "doctor lacks router-purity enforcement")
+    require("test_install_preserves_claude" in texts["doctor_tests"], "doctor install test missing")
+    require("graph-shaped cross-links" in texts["design"], "V2 design omits graph links")
+
+    skill_lines = len(texts["skill"].splitlines())
+    require(skill_lines <= 220, f"SKILL.md is too long: {skill_lines} lines")
+    require("around every 10" not in texts["skill"], "turn-count hook remains in SKILL.md")
+    require("对话约 10" not in texts["root_agents"], "turn-count hook remains in compact AGENTS")
+    compile(texts["doctor"], str(FILES["doctor"]), "exec")
+    compile(texts["doctor_tests"], str(FILES["doctor_tests"]), "exec")
 
 
 def validate_scenario_sequence(scenarios: str) -> None:
