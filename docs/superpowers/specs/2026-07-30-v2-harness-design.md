@@ -4,6 +4,8 @@
 
 Evolve the skill from a long documentation-governance prompt into a lightweight, executable project-memory harness.
 
+The project memory is a **hierarchical external memory map**, not a flat collection of Markdown files. It provides a tree-shaped navigation path from stable global context to task-specific facts and finally to implementation evidence, so a model can recover context without loading or remembering the whole project.
+
 Success means:
 
 - common localized edits do not become slower;
@@ -12,7 +14,39 @@ Success means:
 - `SKILL.md` becomes a concise navigation and decision layer;
 - existing root Markdown files and Claude Code compatibility remain supported.
 
-## 2. Non-Goals
+## 2. Hierarchical External Memory
+
+The retrieval tree is:
+
+```text
+AGENTS.md                         # root: rules and navigation
+├── PRD.md                        # product branch
+│   └── specs/<feature>/spec.md   # feature intent and acceptance
+├── ARCHITECTURE.md               # technical map branch
+│   └── specs/<feature>/plan.md   # feature implementation boundaries
+├── DATABASE.md                   # persistence branch
+├── DESIGN.md                     # UI/interaction branch
+├── TASKS.md                      # planned-work index
+│   └── specs/<feature>/tasks.md  # complex feature task leaves
+├── PROGRESS.md                   # current resume/handoff pointer
+├── DECISIONS.md                  # accepted rationale branch
+├── LEARNINGS.md                  # reusable experience branch
+└── CHANGELOG.md                  # verified delivery branch
+```
+
+Navigation rules:
+
+1. Start at the smallest stable entry point: `AGENTS.md`, then `TASKS.md` and `PROGRESS.md` when recovering active work.
+2. Follow only links and branches implicated by the current task.
+3. A parent node stores summaries, ownership, and child links; detailed facts live in the lowest responsible node.
+4. One fact has one canonical node. Other nodes reference its stable ID or path instead of copying its text.
+5. Every active leaf must remain reachable from a root index; orphaned specs, tasks, evidence, and decisions fail the audit.
+6. `PROGRESS.md` is a cursor into the tree, not a second copy of the tree. It records current position, verified state, blocker, and next action.
+7. Compaction preserves the navigation path and stable IDs, allowing another model to reload the same branch after a session reset.
+
+This hierarchy is logical rather than a requirement to move every standard file into subdirectories. Core governance files stay in the project root; optional feature leaves are created only for complex work.
+
+## 3. Non-Goals
 
 - Do not require every task to create a feature-spec directory.
 - Do not add another mandatory root Markdown file.
@@ -21,7 +55,7 @@ Success means:
 - Do not require full-repository tests or all project docs for localized work.
 - Do not replace the repository's coding, security, review, or CI policies.
 
-## 3. Execution Modes
+## 4. Execution Modes
 
 The skill selects the cheapest mode that safely handles the task.
 
@@ -35,7 +69,7 @@ The skill selects the cheapest mode that safely handles the task.
 
 Fast mode is the default when impact classification proves that no stable project contract changes.
 
-## 4. Compact State Machine
+## 5. Compact State Machine
 
 ```text
 RECEIVED
@@ -56,7 +90,7 @@ Rules:
 - Failed verification returns to `IMPLEMENTING`; two attempts against the same unchanged hypothesis require re-diagnosis.
 - `BLOCKED` must contain the blocker, evidence, and exact next action.
 
-## 5. Risk and Confirmation
+## 6. Risk and Confirmation
 
 | Level | Examples | Confirmation |
 |---|---|---|
@@ -66,7 +100,7 @@ Rules:
 
 Risk is based on behavior and blast radius, not file count.
 
-## 6. Specification and Traceability
+## 7. Specification and Traceability
 
 The root files remain stable project maps and standards. Complex features may use:
 
@@ -93,7 +127,7 @@ The minimum trace is:
 requirement -> task -> changed files/tests -> verification evidence
 ```
 
-## 7. Sources of Truth
+## 8. Sources of Truth
 
 The skill uses a flow-back model with explicit authority:
 
@@ -109,7 +143,7 @@ The skill uses a flow-back model with explicit authority:
 
 Canonical docs may not be updated from unverified experiments. Exploratory findings remain in `PROGRESS.md` until accepted or verified.
 
-## 8. Mechanical Doctor
+## 9. Mechanical Doctor
 
 Add a dependency-free `vibe_doctor.py` with cheap, deterministic checks:
 
@@ -118,22 +152,25 @@ Add a dependency-free `vibe_doctor.py` with cheap, deterministic checks:
 - duplicate top-level headings and obvious duplicate task IDs;
 - unresolved placeholders in documents claimed complete;
 - completed tasks without verification references;
+- orphaned feature specs, task leaves, decisions, or evidence that are not reachable from a root index;
+- broken internal Markdown links and duplicate canonical IDs;
 - optional Git-diff impact hints for UI, architecture, and database changes;
 - secret-pattern checks in project memory docs;
 - concise machine-readable and human-readable output.
 
 The doctor reports evidence and exit codes. It does not invent project facts or automatically rewrite meaning.
 
-## 9. Context and Performance Controls
+## 10. Context and Performance Controls
 
 - Keep `SKILL.md` as the decision kernel and map; move detailed matrices and examples to references.
+- Retrieve context top-down through the memory tree and stop at the lowest node that contains enough evidence.
 - Load one referenced section only when its mode or domain is active.
 - Never load all root docs by default.
 - Replace the Turn-10 hook with semantic triggers: repeated failure, reusable root cause, task close, handoff, reset, or context compaction.
 - Set a read budget before exploration and stop when enough evidence exists for the selected mode.
 - Do not run full tests, full builds, repository-wide audits, or multiple agents unless risk or the user requires them.
 
-## 10. Validation Strategy
+## 11. Validation Strategy
 
 Before implementation, record baseline failures for:
 
@@ -143,6 +180,8 @@ Before implementation, record baseline failures for:
 4. a repeated failed hypothesis retried without re-diagnosis;
 5. an exploratory result written as canonical architecture;
 6. a UI/database diff that bypasses document-impact detection.
+7. a model that loads every branch instead of following the task-specific path.
+8. an orphaned feature spec or evidence record that cannot be reached from a root index.
 
 After implementation:
 
@@ -152,7 +191,7 @@ After implementation:
 - compare compliance and response overhead with the current skill;
 - reject the revision if Fast mode becomes materially more verbose or less reliable.
 
-## 11. Compatibility
+## 12. Compatibility
 
 - Keep all existing root document names and responsibilities.
 - Preserve the rule that root `CLAUDE.md`, when present, begins with `@AGENTS.md`.
@@ -160,6 +199,6 @@ After implementation:
 - Preserve existing validation and issue history.
 - Update `README.md` to explain modes, authority, and the optional feature-spec layout.
 
-## 12. Expected Trade-Off
+## 13. Expected Trade-Off
 
 V2 adds stronger behavior for complex work but reduces default prompt load. The extra state, IDs, feature specs, and evidence are conditional rather than universal. For a localized edit, V2 should perform fewer reads and produce less documentation than V1; for risky work, it intentionally spends more time to reduce rework and silent drift.
